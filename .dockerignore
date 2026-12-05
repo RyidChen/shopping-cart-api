@@ -1,0 +1,10 @@
+bin/
+obj/
+tests/
+.git/
+.vs/
+.env*
+**/*.user
+**/*.log
+README.md
+ShoppingCart.Api.http

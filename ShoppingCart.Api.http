@@ -1,0 +1,64 @@
+@baseUrl = http://127.0.0.1:5000
+@origin = http://127.0.0.1:5173
+@memberId = paste-member-id-from-login-response
+
+### 1. 註冊（範例帳密只用於測試，請自行替換）
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+X-Requested-With: XMLHttpRequest
+Origin: {{origin}}
+
+{
+  "name": "測試會員",
+  "email": "member@example.com",
+  "password": "MyTestPass123!",
+  "confirmPassword": "MyTestPass123!"
+}
+
+### 2. 登入，回應會設定 Curio.Auth Cookie
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+X-Requested-With: XMLHttpRequest
+Origin: {{origin}}
+
+{
+  "email": "member@example.com",
+  "password": "MyTestPass123!"
+}
+
+### 3. 目前會員（請確認 HTTP 工具有保留並傳送登入回應的 Cookie）
+GET {{baseUrl}}/api/auth/me
+
+### 4. 登出（清除目前瀏覽器／HTTP 工具的 Cookie）
+POST {{baseUrl}}/api/auth/logout
+X-Requested-With: XMLHttpRequest
+Origin: {{origin}}
+
+### 5. 健康檢查
+GET {{baseUrl}}/health
+
+### 訂單：登入後送出；重試同一筆請保留 requestId，新訂單使用不同 UUID
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+X-Requested-With: XMLHttpRequest
+X-Expected-Member-Id: {{memberId}}
+Origin: {{origin}}
+
+{
+  "requestId": "01234567-89ab-4def-8123-456789abcdef",
+  "expectedSubtotal": 2180,
+  "details": {
+    "name": "測試收件人",
+    "email": "recipient@example.com",
+    "phone": "0912345678",
+    "address": "測試地址",
+    "payment": "cod"
+  },
+  "items": [
+    { "productId": "halo-lamp", "quantity": 1, "selectedOptions": { "燈色": "暖白光" } }
+  ]
+}
+
+### 查詢目前會員的訂單
+GET {{baseUrl}}/api/orders?page=1
+X-Expected-Member-Id: {{memberId}}
